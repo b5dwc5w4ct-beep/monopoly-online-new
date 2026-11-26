@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Монополия онлайн</title>
+<style>
+:root{--bg:#f2efe7;--fg:#1d1b17;--card:#fff;--bd:#d6d1c4;--mut:#6b675e;--ac:#2f7d4f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a17;--fg:#eee;--card:#2a2824;--bd:#3d3a33;--mut:#a29d90}}
+:root[data-theme="dark"]{--bg:#1b1a17;--fg:#eee;--card:#2a2824;--bd:#3d3a33;--mut:#a29d90}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(circle at 15% 0%,rgba(47,125,79,.22),transparent 55%),var(--bg)}
+main{max-width:600px;margin:0 auto;padding:12px 8px 24px}
+h1{font-size:20px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--bd);padding:9px 13px;background:var(--card);color:var(--fg)}
+button{background:var(--ac);color:#fff;border-color:transparent;cursor:pointer}
+button.sec{background:var(--card);color:var(--fg);border-color:var(--bd)}
+input{width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mut{color:var(--mut);font-size:14px}.hide{display:none}
+#board{display:grid;grid-template:repeat(11,1fr)/repeat(11,1fr);width:100%;aspect-ratio:1;gap:1px;background:#8a8574;border:2px solid #8a8574;border-radius:6px}
+.c{position:relative;display:flex;flex-direction:column;font-size:clamp(5px,1.5vw,8px);line-height:1.1;text-align:center;background:#cde6d0;color:#1d1b17;font-weight:600}
+.c .b{height:22%;flex:none;display:flex;align-items:center;justify-content:center;font-size:clamp(5px,1.6vw,9px);border-bottom:1px solid rgba(0,0,0,.35)}
+.c .n{padding:1px;word-break:break-word;flex:1;overflow:hidden}
+.c .pr{opacity:.7}
+.c .ic{font-size:clamp(10px,3.6vw,20px);line-height:1.1}
+.c.tc{background:#cfe3f7}.c.th{background:#ffd9a0}.c.tt{background:#f6cfcf}.c.tr{background:#e6e6e6}.c.tu{background:#fff3c4}.c.ts{background:#ffc9c4}.c.tj{background:#ffcf9e}.c.tf{background:#fff0a8}.c.tg{background:#b9c9ff}
+.c.ts .ic,.c.tj .ic,.c.tf .ic,.c.tg .ic{font-size:clamp(14px,5vw,28px)}
+.tk{position:absolute;bottom:1px;left:1px;right:1px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center;z-index:5}
+.tk span{display:flex;align-items:center;justify-content:center;width:clamp(11px,3.6vw,19px);height:clamp(11px,3.6vw,19px);border-radius:50%;font-size:clamp(7px,2.5vw,13px);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hop{animation:hop .17s ease-out}
+@keyframes hop{40%{transform:translateY(-18px) scale(1.5) rotate(-14deg)}}
+.fl{position:absolute;left:50%;top:0;white-space:nowrap;font-weight:800;font-size:clamp(9px,3vw,15px);color:#14883a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;animation:fl 1.5s ease-out forwards;z-index:20;pointer-events:none}
+.fl.neg{color:#d12b2b}
+@keyframes fl{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-8px) scale(1.2);opacity:1}100%{transform:translate(-50%,-44px) scale(1);opacity:0}}
+#mid{grid-area:2/2/11/11;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px;background:#bfe6ff;color:#1d1b17}
+#mid>svg{position:absolute;inset:0;width:100%;height:100%}
+#mid>:not(svg){position:relative;z-index:1}
+.bn{background:#d9261c;color:#fff;font-weight:800;letter-spacing:2px;padding:4px 14px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transform:rotate(-8deg);font-size:clamp(12px,4.4vw,22px)}
+.tbl{display:flex;gap:22px;padding:14px 26px;background:radial-gradient(#2e8b57,#1b6a40);border:3px solid #6b4423;border-radius:16px;box-shadow:inset 0 0 14px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+.dw{--s:clamp(34px,9vw,50px);width:var(--s);height:var(--s);perspective:320px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.4))}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.f{position:absolute;inset:0;box-sizing:border-box;background:#fff;border-radius:16%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;gap:3%;box-shadow:inset 0 0 6px rgba(0,0,0,.25)}
+.f b{border-radius:50%;background:#111}
+#st{background:rgba(255,255,255,.88);padding:3px 12px;border-radius:999px;font-weight:700;font-size:clamp(11px,3.4vw,16px)}
+.pl{position:relative;display:flex;gap:8px;align-items:center;padding:4px 0}
+.pl i{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);border-radius:50%;flex:none}
+.pl .fl{left:75%;top:-4px}
+.stage{perspective:1100px;margin:0 0 6px}
+.stage.t3{margin:-4px 0 -22px}
+.stage.t3 #board{transform:rotateX(26deg);transform-origin:50% 60%;box-shadow:0 26px 24px -12px rgba(0,0,0,.4)}
+#modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
+#modal.hide{display:none}
+.deed{background:#fdfcf5;color:#1d1b17;width:min(300px,86vw);border:2px solid #222;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center;animation:card .45s cubic-bezier(.2,1.3,.4,1)}
+.deed .hd{padding:10px 6px;border-bottom:2px solid #222;font-weight:800;letter-spacing:1px;font-size:11px}
+.deed .hd b{display:block;font-size:20px;letter-spacing:0;margin-top:2px}
+.deed table{width:100%;font-size:14px;border-collapse:collapse;margin:8px 0}
+.deed td{padding:3px 14px;text-align:left}.deed td:last-child{text-align:right;font-weight:700}
+.deed .pr2{font-weight:800;font-size:17px;padding:2px 6px 4px}
+.deed .mut{padding:2px 6px}
+.deed .bt{display:flex;gap:8px;padding:8px 10px 12px;justify-content:center}
+.chcard{width:min(300px,86vw);min-height:180px;border-radius:12px;border:3px solid #222;padding:18px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:800;font-size:15px;letter-spacing:2px;color:#1d1b17;animation:flip .6s ease-out;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.chcard.k1{background:linear-gradient(#ffc069,#ff9122)}.chcard.k2{background:linear-gradient(#9fd3ff,#4da3ff)}
+.chcard .q{font-size:56px;line-height:1}
+.chcard div:last-child{font-size:18px;letter-spacing:0}
+#bnr{position:fixed;left:0;right:0;top:38%;z-index:90;height:66px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,#7fb23a 12%,#7fb23a 88%,transparent);color:#fff;font-weight:800;font-size:24px;pointer-events:none;opacity:0;text-shadow:0 2px 4px rgba(0,0,0,.45)}
+#bnr.go{animation:bnr 1.8s ease-in-out}
+#board{background:#111;border:3px solid #111;border-radius:4px;gap:1px;grid-template:1.45fr repeat(9,1fr) 1.45fr/1.45fr repeat(9,1fr) 1.45fr}
+#board .c{background:#d3ebdd;font-weight:700}
+.c.sdt{flex-direction:column-reverse}
+.c.sdl{flex-direction:row-reverse}
+.c.sdr{flex-direction:row}
+.sdl .b,.sdr .b{height:auto;width:24%;flex-direction:column;border-bottom:0}
+.sdl .b{border-left:1px solid rgba(0,0,0,.65)}
+.sdr .b{border-right:1px solid rgba(0,0,0,.65)}
+.sdt .b{border-bottom:0;border-top:1px solid rgba(0,0,0,.65)}
+.sdb .b{border-bottom:1px solid rgba(0,0,0,.65)}
+.sdl .b svg,.sdr .b svg{height:auto!important;width:100%}
+#mid{background:#d3ebdd;justify-content:center;gap:18px}
+#mid .bn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-40deg);width:120%;text-align:center;padding:8px 0;border:4px solid #fff;outline:3px solid #c1281d;border-radius:14px;background:#d9382c;font-size:clamp(20px,8vw,44px);letter-spacing:3px;z-index:0;box-shadow:none}
+.tbl{background:rgba(31,120,72,.9)}
+.deed{border-radius:3px;border:1px solid #333;padding:10px 12px 6px;font-family:"Times New Roman",Georgia,serif;background:#fff}
+.deed .dh{border:2px solid #222;padding:5px 4px;margin-bottom:8px}
+.deed .dh small{display:block;font-size:8px;letter-spacing:2px;font-family:Arial,sans-serif;font-weight:700}
+.deed .dh b{font-size:15px;letter-spacing:1px;margin:0}
+.deed .dc{font-weight:700;font-size:14px;margin:4px 0}
+.deed .dl{display:flex;justify-content:space-between;font-size:13px;padding:0 14px}
+.deed .dn{font-size:12px;margin:8px 0 2px;line-height:1.35}
+.deed .df{font-size:9px;line-height:1.3;border-top:1px solid #aaa;margin-top:8px;padding-top:5px}
+.deed .di{font-size:44px;filter:grayscale(1) brightness(.15);line-height:1;margin:2px 0 6px}
+.deed .dh2{font-weight:800;font-size:15px;letter-spacing:1px;border-bottom:2px solid #222;padding-bottom:4px;margin-bottom:8px}
+.chcard{font-family:Georgia,"Times New Roman",serif;letter-spacing:0}
+.chcard.k1{background:#f4a24d}.chcard.k2{background:#f9d648}
+.chcard div:nth-child(2){font-style:italic;font-size:24px}
+.chcard div:last-child{font-size:17px}
+.tk span{width:clamp(17px,5.2vw,28px);height:clamp(17px,5.2vw,28px);padding:2px;box-sizing:border-box;overflow:visible}
+.pl i{padding:3px;box-sizing:border-box}
+.dw{--s:var(--ss,44px);position:absolute;left:0;top:0;width:0;height:0;perspective:none;filter:none;transform-style:preserve-3d}
+.cube{position:absolute;left:calc(var(--s) / -2);top:calc(var(--s) / -2);width:var(--s);height:var(--s);transform-style:preserve-3d}
+#mid .tbl{position:absolute;left:5%;right:5%;top:19%;bottom:15%;display:block;padding:0;gap:0;background:none;border:0;box-shadow:none;border-radius:0;perspective:560px;perspective-origin:50% 35%;z-index:1}
+.world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-58deg)}
+.felt{position:absolute;background:radial-gradient(#2e8b57,#1b6a40);border:3px solid #6b4423;border-radius:14px;box-sizing:border-box;transform:rotateX(90deg);box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+.sh{position:absolute;left:calc(var(--ss,44px) / -1.5);top:calc(var(--ss,44px) / -1.5);width:calc(var(--ss,44px) * 1.33);height:calc(var(--ss,44px) * 1.33);background:radial-gradient(rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
+#mid{justify-content:flex-end}
+#st{margin-bottom:4px}
+.mgd::after{content:"ЗАЛОГ";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(70,70,70,.6);color:#fff;font-size:clamp(5px,1.7vw,9px);font-weight:800;transform:rotate(-18deg);z-index:2;pointer-events:none}
+@keyframes card{from{transform:translateY(70px) scale(.6) rotate(-8deg);opacity:0}}
+@keyframes flip{from{transform:rotateY(90deg) scale(.7);opacity:0}}
+@keyframes bnr{0%{transform:translateX(-100%);opacity:1}18%{transform:none}78%{transform:none;opacity:1}100%{transform:translateX(100%);opacity:1}}
+#log div{font-size:13px;color:var(--mut);padding:1px 0}
+.sold{animation:sold .9s ease-out;z-index:6}
+@keyframes sold{30%{transform:scale(1.4);filter:brightness(1.45)}60%{transform:scale(.95)}}
+.stamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);color:#fff;font-weight:900;font-size:clamp(7px,2.4vw,12px);padding:2px 5px;border:2px solid #fff;border-radius:4px;white-space:nowrap;z-index:25;animation:stamp 1.6s ease-out forwards;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}18%{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-95%) rotate(-14deg) scale(1);opacity:0}}
+.spk{position:absolute;left:50%;top:50%;font-size:clamp(8px,2.6vw,14px);z-index:24;animation:spk 1.1s ease-out forwards;pointer-events:none;opacity:0}
+@keyframes spk{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2) rotate(180deg);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="slv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fafafa"/><stop offset=".5" stop-color="#b9bec6"/><stop offset="1" stop-color="#6d7380"/></linearGradient></defs></svg>
+<h1>🎲 Монополия онлайн</h1>
+<div id="lobby" class="card">
+  <p style="margin-top:0">Создайте игру на 2–4 игрока и отправьте друзьям код, либо введите код друга.</p>
+  <div class="row"><input id="nm" placeholder="Ваше имя" maxlength="14" autocomplete="off" style="width:180px"></div>
+  <div class="row"><button id="create">Создать игру</button></div>
+  <div class="row"><input id="code" placeholder="код" maxlength="20" autocomplete="off"><button class="sec" id="join">Войти по коду</button></div>
+  <p id="lm" class="mut"></p>
+</div>
+<div id="game" class="hide">
+  <div class="stage"><div id="board">
+    <div id="mid">
+      <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#fff2c9"/></linearGradient><pattern id="wn" width="10" height="13" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="5" height="6" fill="#ffe27a"/></pattern></defs><rect width="300" height="300" fill="url(#sk)"/><circle cx="245" cy="48" r="26" fill="#ffd54a"/><g id="bl"><rect x="14" y="140" width="52" height="170" fill="#56688c"/><rect x="70" y="95" width="44" height="215" fill="#7a5c8c"/><rect x="118" y="155" width="48" height="155" fill="#4f7a8c"/><rect x="170" y="75" width="52" height="235" fill="#5a6b83"/><rect x="226" y="145" width="64" height="165" fill="#8c6a4f"/></g><g fill="url(#wn)"><rect x="14" y="140" width="52" height="170"/><rect x="70" y="95" width="44" height="215"/><rect x="118" y="155" width="48" height="155"/><rect x="170" y="75" width="52" height="235"/><rect x="226" y="145" width="64" height="165"/></g><rect y="272" width="300" height="30" fill="#3f7d4a"/><text x="14" y="296" font-size="34">💰</text><text x="58" y="296" font-size="30">🏠</text><text x="238" y="296" font-size="32">🏨</text><text x="262" y="296" font-size="30">🎩</text><text x="196" y="296" font-size="28">🔑</text></svg>
+      <div class="bn">МОНОПОЛИЯ</div>
+      <div class="tbl" id="tbl"><div class="world" id="world"><div class="felt" id="felt"></div><div class="sh" id="s1"></div><div class="sh" id="s2"></div><div class="dw" id="d1"></div><div class="dw" id="d2"></div></div></div>
+      <div id="st"></div>
+    </div>
+  </div></div>
+  <div class="card" style="margin-top:10px"><div id="pls"></div><div class="mut">Код игры: <b id="gc" style="color:var(--fg)"></b></div></div>
+  <div class="card"><div id="ctl"></div></div>
+  <div class="card"><div id="log"></div></div>
+  <div id="modal" class="hide"></div><div id="bnr"></div><div class="row"><button class="sec" id="view">🎥 Вид: плоский</button><button class="sec" id="leave">В меню</button><button class="sec" id="mute">🔊 Звук</button></div>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDfiQ75PJlw_BIrprngw6UbjgId5172g7s",
+  authDomain: "monopoly-4cc9c.firebaseapp.com",
+  databaseURL: "https://monopoly-4cc9c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "monopoly-4cc9c",
+  storageBucket: "monopoly-4cc9c.firebasestorage.app",
+  messagingSenderId: "1058123477020",
+  appId: "1:1058123477020:web:960dd4ab6a5338ec54efd9",
+  measurementId: "G-DH65P8D4W5"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database();
+let uid=localStorage.getItem("monopoly_uid");if(!uid){uid="u"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("monopoly_uid",uid)}
+const $=id=>document.getElementById(id);
+const PC=["#e74c3c","#3498db","#2ecc71","#e5b800"],GC=["#8b5a2b","#9ad4f0","#e56fb0","#f39a2b","#e04b4b","#f2d233","#3aa655","#2b55c8"],HC=[50,50,100,100,150,150,200,200];
+const C=[["Старт","s"],["Старая улица","p",60,0],["Казна","c"],["Тихий переулок","p",60,0],["Налог","t",200],["Вокзал Север","r",200],["Речная","p",100,1],["Шанс","h"],["Мостовая","p",100,1],["Парковая","p",120,1],["Тюрьма","j"],["Садовая","p",140,2],["Электростанция","u",150],["Липовая","p",140,2],["Кленовая","p",160,2],["Вокзал Восток","r",200],["Лесная","p",180,3],["Казна","c"],["Луговая","p",180,3],["Полевая","p",200,3],["Парковка","f"],["Торговая","p",220,4],["Шанс","h"],["Рыночная","p",220,4],["Ярмарочная","p",240,4],["Вокзал Юг","r",200],["Заводская","p",260,5],["Фабричная","p",260,5],["Водоканал","u",150],["Складская","p",280,5],["В тюрьму","g"],["Центральная","p",300,6],["Главная","p",300,6],["Казна","c"],["Проспект","p",320,6],["Вокзал Запад","r",200],["Шанс","h"],["Набережная","p",350,7],["Налог роскоши","t",100],["Бульвар","p",400,7]];
+const CH=[["Премия +150","m",150],["Штраф −50","m",-50],["Наследство +200","m",200],["Вперёд на Старт","g",0],["Идите на Центральную","g",31],["Отправляйтесь в тюрьму","j"],["Ремонт машины −100","m",-100],["Идите на Вокзал Юг","g",25]];
+const TK=["🎩","🚗","🐕","🚢","👢","🐈","🎸","🚀"],ICN={s:"⬅️",r:"🚂",c:"🧰",h:"❓",t:"💸",j:"⛓️",g:"👮",f:"🅿️",u:"💡"},PIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let ref,unsub,G=null,busy=false,code="",lastRc=null,rolling=false,walking=false,shown=null,wtick,dk="",prev=null,AC=null,mute=false,bought=[],FX=[],lastKey=null,lastCardN=null,cardUntil=0,cardCur=null,viewDeed=-1,negOpen=false,cardShownN=-1,showAssets=false,bkConfirm=false;
+
+/* ---------- звуки (синтез, без файлов) ---------- */
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC};
+function tone(f,t,d,type,v,f2){const a=ac();if(!a||mute)return;const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type||"sine";o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(v||.12,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.02)}
+function noise(t,d,v,hp){const a=ac();if(!a||mute)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type="highpass";f.frequency.value=hp;g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+t)}
+const SND={
+  shake(){for(let i=0;i<9;i++)noise(i*.07,.06,.22,500+Math.random()*1500)},
+  clack(){noise(0,.05,.4,2500);tone(230,0,.06,"square",.07,120)},
+  step(){tone(540,0,.08,"triangle",.14,380)},
+  coin(){tone(988,0,.1,"square",.06);tone(1319,.09,.24,"square",.06)},
+  pay(){tone(440,0,.12,"sawtooth",.06,330);tone(294,.1,.26,"sawtooth",.06,220)},
+  buy(){noise(0,.04,.2,3000);tone(1200,0,.12,"sine",.12);tone(1600,.1,.3,"sine",.12)},
+  build(){noise(0,.05,.4,300);tone(150,0,.08,"square",.1,90);noise(.15,.05,.4,300)},
+  jail(){tone(180,0,.5,"sawtooth",.1,70)},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.14,.3,"triangle",.12))},
+  card(){noise(0,.08,.25,1800);tone(660,.05,.15,"triangle",.1,880)},
+  turn(){tone(660,0,.12,"triangle",.1);tone(880,.1,.2,"triangle",.1)}
+};
+const snd=n=>{try{SND[n]()}catch(e){}};
+
+/* ---------- правила ---------- */
+const log=t=>G.log.push(t);
+const clean=x=>(x||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,20);
+const full=(i,o)=>{const g=C[i][3];return C.every((c,j)=>c[3]!==g||G.o[j]===o)};
+function rent(i,roll){const c=C[i],o=G.o[i];
+  if(c[1]==="p"){const b=c[2]/10,h=G.h[i];return h?b*[0,5,15,40,60,90][h]:full(i,o)?b*2:b}
+  if(c[1]==="r")return 25*2**(C.filter((x,j)=>x[1]==="r"&&G.o[j]===o).length-1);
+  return roll*(C.filter((x,j)=>x[1]==="u"&&G.o[j]===o).length>1?10:4)}
+function pay(f,t,a){const P=G.p[f],av=Math.max(0,P.m);P.m-=a;if(t!=null)G.p[t].m+=Math.min(a,av);
+  if(P.m<0){P.out=true;log(P.name+" банкрот!");
+    for(let k=0;k<40;k++)if(G.o[k]===f){G.o[k]=t!=null?t:-1;G.h[k]=0;if(t==null&&G.mg)G.mg[k]=0}
+    const al=G.p.filter(x=>!x.out);if(al.length===1&&G.p.length>1)G.win=al[0].name;else if(!al.length)G.win="банк"}}
+function jail(pi){const P=G.p[pi];P.pos=10;P.jail=1;G.dbl=false;log(P.name+" отправлен в тюрьму")}
+function goTo(pi,to){const P=G.p[pi];if(to<P.pos){P.m+=200;log(P.name+": +200 за круг")}P.pos=to;land(pi)}
+function land(pi){const P=G.p[pi],i=P.pos,c=C[i],t=c[1];G.ph="end";
+  if("pru".includes(t)){const o=G.o[i];
+    if(o<0){if(P.m>=c[2])G.ph="buy";else log("Не хватает денег на «"+c[0]+"»")}
+    else if(o!==pi&&!G.p[o].out&&!mgd(i)){const r=rent(i,G.d[0]+G.d[1]);G.rent={to:o,amt:r,i:i};G.ph="rent";log(P.name+" попал на «"+c[0]+"» игрока "+G.p[o].name+": рента $"+r)}}
+  else if(t==="t"){owe(pi,null,c[2],"налог")}
+  else if(t==="g")jail(pi);
+  else if(t==="c"||t==="h"){const k=CH[Math.random()*CH.length|0];log(P.name+": "+k[0]);G.card={n:(G.card?G.card.n:0)+1,t:t,text:k[0]};
+    if(k[1]==="m"){if(k[2]<0)owe(pi,null,-k[2],"штраф");else P.m+=k[2]}
+    else if(k[1]==="g")goTo(pi,k[2]);else jail(pi)}}
+function move(n){const P=G.p[G.t];let np=P.pos+n;if(np>=40){P.m+=200;np-=40;log(P.name+": +200 за круг")}P.pos=np;land(G.t)}
+function roll(){const P=G.p[G.t],a=1+Math.random()*6|0,b=1+Math.random()*6|0,dbl=a===b;G.d=[a,b];G.rc=(G.rc||0)+1;log(P.name+" бросил "+a+" и "+b);
+  if(P.jail){if(dbl||P.jail>=3){if(!dbl)pay(G.t,null,50);P.jail=0;G.dbl=false;if(!P.out)move(a+b);else G.ph="end"}else{P.jail++;G.ph="end";G.dbl=false}return}
+  if(dbl){G.dc++;if(G.dc>=3){log("Три дубля подряд!");jail(G.t);G.dc=0;G.ph="end";return}}else G.dc=0;
+  G.dbl=dbl;if(dbl)log(P.name+": дубль! Ходит ещё раз");move(a+b)}
+function next(){G.dc=0;G.dbl=false;let n=G.t;do{n=(n+1)%G.p.length}while(G.p[n].out);G.t=n;G.ph="roll"}
+async function act(fn){if(busy||!G||!ref)return;ac();busy=true;
+  try{const snap=await ref.once("value");if(!snap.exists())throw new Error("Комната не найдена");const latest=snap.val();if(!latest.mg)latest.mg=Array(40).fill(0);G=latest;fn();G.log=(G.log||[]).slice(-40);await ref.set(G);render()}
+  catch(e){console.error(e);alert("Не удалось сохранить действие: "+(e.message||"проверьте подключение и правила Firebase"))}finally{busy=false}}
+const me=()=>G.p.findIndex(x=>x.id===uid);
+function canBuild(i){const c=C[i],P=G.p[G.t];if(c[1]!=="p"||G.o[i]!==G.t||!full(i,G.t)||G.h[i]>=5||P.m<HC[c[3]]||C.some((x,j)=>x[3]===c[3]&&mgd(j)))return false;
+  return C.every((x,j)=>x[3]!==c[3]||G.h[j]>=G.h[i])}
+
+/* ---------- кубики: 3D, падают и катятся ---------- */
+const FR={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]},FT={1:"",2:"rotateY(90deg) ",3:"rotateX(90deg) ",4:"rotateX(-90deg) ",5:"rotateY(-90deg) ",6:"rotateY(180deg) "};
+function buildDice(){for(const id of["d1","d2"]){const w=$(id),cu=document.createElement("div");cu.className="cube";
+  for(let n=1;n<=6;n++){const f=document.createElement("div");f.className="f";f.style.transform=FT[n]+"translateZ(calc(var(--s) / 2))";
+    for(let k=0;k<9;k++){const b=document.createElement("b");if(!PIP[n-1].includes(k))b.style.visibility="hidden";f.appendChild(b)}cu.appendChild(f)}
+  w.appendChild(cu)}}
+const fin=n=>"rotateX("+FR[n][0]+"deg) rotateY("+FR[n][1]+"deg) rotateZ(0deg)";
+function setDice(a,b,anim){[["d1",a,0],["d2",b,1]].forEach(([id,n,i])=>{const w=$(id),cu=w.firstChild;
+  cu.getAnimations().forEach(x=>x.cancel());w.getAnimations().forEach(x=>x.cancel());cu.style.transform=fin(n);
+  if(!anim)return;const ax=FR[n][0],ay=FR[n][1],r=()=>(540+Math.random()*540)*(Math.random()<.5?-1:1),sx=i?70:-70;
+  cu.animate([{transform:"rotateX("+(ax+r())+"deg) rotateY("+(ay+r())+"deg) rotateZ("+r()+"deg)"},{transform:fin(n)}],{duration:1150,delay:i*110,easing:"cubic-bezier(.15,.6,.3,1)",fill:"backwards"});
+  w.animate([{transform:"translate("+sx+"px,-170px) scale(1.7)",offset:0},{transform:"translate("+sx*.3+"px,0) scale(1)",offset:.4},{transform:"translate("+sx*.17+"px,-40px) scale(1.12)",offset:.56},{transform:"translate("+sx*.08+"px,0) scale(1)",offset:.7},{transform:"translate("+sx*.03+"px,-13px) scale(1.04)",offset:.83},{transform:"translate(0,0) scale(1)",offset:1}],{duration:1150,delay:i*110,fill:"backwards"})})}
+function startRoll(){rolling=true;dk=G.d+"";const rollMs=setDice(G.d[0],G.d[1],true);
+  setTimeout(()=>{rolling=false;walking=true;render();clearInterval(wtick);
+    wtick=setInterval(()=>{if(!G){clearInterval(wtick);walking=false;return}let mv=false;
+      G.p.forEach((P,k)=>{if(shown[k]!==P.pos){mv=true;const s=(P.pos-shown[k]+40)%40;shown[k]=s>14?P.pos:(shown[k]+1)%40}});
+      if(mv)setTimeout(()=>snd("step"),STEP*.4);else{clearInterval(wtick);walking=false}render()},STEP)},rollMs)}
+
+/* ---------- эффекты денег, покупок, строительства ---------- */
+function fxs(){bought=[];if(rolling||walking)return null;
+  const M=G.p.map(p=>p.m),O=G.o.filter(x=>x>=0).length,H=G.h.reduce((a,b)=>a+b,0),J=G.p.map(p=>p.jail);let d=null;
+  if(prev){d=M.map((m,k)=>prev.M[k]==null?0:m-prev.M[k]);
+    if(O>prev.O)snd("buy");if(H>prev.H)snd("build");if(J.some((j,k)=>j&&!prev.J[k]))snd("jail");if(G.win&&!prev.w)snd("win");
+    const up=d.some(x=>x>0),dn=d.some(x=>x<0);
+    if(up&&!dn)snd("coin");else if(dn&&!up)snd("pay");else if(up&&dn){snd("pay");setTimeout(()=>snd("coin"),260)}}
+  bought=G.o.map((x,i)=>prev&&prev.Ow[i]<0&&x>=0?i:-1).filter(x=>x>=0);prev={M,O,H,J,w:!!G.win,Ow:G.o.slice()};return d}
+function float(el,v){if(!el)return;const s=document.createElement("span");s.className="fl"+(v<0?" neg":"");s.textContent=(v>0?"💵 +":"💸 −")+Math.abs(v);el.appendChild(s);return s}
+
+/* ---------- отрисовка ---------- */
+function render(){if(!G)return;
+  if(lastRc===null)lastRc=G.rc||0;else if((G.rc||0)!==lastRc){lastRc=G.rc||0;startRoll()}
+  const ck=G.card?G.card.n:0;if(lastCardN===null)lastCardN=ck;else if(ck!==lastCardN&&!rolling&&!walking){lastCardN=ck;cardCur=G.card;cardUntil=Date.now()+3300;setTimeout(render,3350);snd("card")}
+  const tkey=G.ph==="wait"?"w":G.t;if(lastKey===null)lastKey=tkey;else if(tkey!==lastKey){lastKey=tkey;showAssets=false;bkConfirm=false;if(tkey!=="w"&&!G.win)banner(G.p[tkey].name+" ходит",G.p[tkey].tk??tkey)}
+  if(!rolling&&dk!==G.d+""){dk=G.d+"";setDice(G.d[0],G.d[1],false)}
+  if(!shown||(!rolling&&!walking))shown=G.p.map(p=>p.pos);
+  const d=fxs(),bd=$("board"),cellOf={},oldR={},hopTok=[];bd.querySelectorAll(".c").forEach(e=>{oldR[e.dataset.i]=e.getBoundingClientRect();e.remove()});
+  for(let i=0;i<40;i++){const c=C[i],el=document.createElement("div"),[r,cl]=i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
+    el.className="c t"+c[1]+" "+(i<=10?"sdb":i<=19?"sdl":i<=30?"sdt":"sdr");el.dataset.i=i;if(mgd(i))el.classList.add("mgd");el.style.gridArea=r+"/"+cl;el.title=c[0];el.onclick=()=>{if("pru".includes(c[1])){viewDeed=i;render()}};
+    if(c[3]!=null){const b=document.createElement("div");b.className="b";b.style.background=GC[c[3]];b.innerHTML=G.h[i]?(G.h[i]>4?HT:HS.repeat(G.h[i])):"";el.appendChild(b)}
+    const n=document.createElement("div");n.className="n";n.textContent=c[0];
+    const ic=c[0]==="Водоканал"?"🚰":ICN[c[1]];if(ic){const s=document.createElement("div");s.className="ic";s.textContent=ic;n.prepend(s)}
+    if(c[2]){const p=document.createElement("div");p.className="pr";p.textContent="$"+c[2];n.appendChild(p)}el.appendChild(n);
+    if(G.o[i]>=0)el.style.boxShadow="inset 0 0 0 3px "+PC[G.o[i]];
+    const tk=document.createElement("div");tk.className="tk";
+    G.p.forEach((P,k)=>{if(shown[k]===i&&!P.out){const t=document.createElement("span");t.innerHTML=tokSvg(P.tk??k);t.style.background=PC[k];if(walking&&shown[k]!==P.pos)hopTok.push([t,k,i]);tk.appendChild(t)}});
+    el.appendChild(tk);cellOf[i]=el;bd.appendChild(el)}
+  hopTok.forEach(([t,k,i])=>{const o=oldR[(i+39)%40],n=cellOf[i].getBoundingClientRect();if(!o)return;const dx=o.left+o.width/2-(n.left+n.width/2),dy=o.top+o.height/2-(n.top+n.height/2);t.style.zIndex=30;t.animate([{transform:"translate("+dx+"px,"+dy+"px) scale(1)"},{transform:"translate("+dx*.5+"px,"+(dy*.5-28)+"px) scale(1.6)",offset:.5},{transform:"translate(0,-3px) scale(.9)",offset:.88},{transform:"none"}],{duration:STEP*.85,easing:"ease-in-out"})});
+  const cur=G.p[G.t],m=(G.p[0].id===uid&&String(cur.id).startsWith("test"))?G.t:me();
+  const ow=G.ph==="offer"&&G.rent?G.rent.to:-1,mo=(ow>=0&&G.p[0].id===uid&&String(G.p[ow].id).startsWith("test"))?ow:me();
+  $("st").textContent=rolling?"Кубики катятся…":G.win?"Победил "+G.win+"!":G.ph==="wait"?"Ожидание игроков ("+G.p.length+"/4)":m===G.t?(G.dbl?"Дубль! Ходите ещё раз":"Ваш ход"):"Ходит "+cur.name+(G.dbl?" (дубль)":"");
+  const pls=$("pls"),rows=[];pls.textContent="";
+  G.p.forEach((P,k)=>{const dv=document.createElement("div");dv.className="pl";const i=document.createElement("i");i.innerHTML=tokSvg(P.tk??k);i.style.background=PC[k];
+    const own=C.filter((c,j)=>G.o[j]===k).length;
+    const s=document.createElement("span");s.textContent=P.name+(P.id===uid?" (вы)":"")+" — $"+P.m+", объектов: "+own+(P.out?" — банкрот":P.jail?" — в тюрьме":"")+(G.ph!=="wait"&&k===G.t&&!G.win?" ◀":"");
+    dv.append(i,s);pls.appendChild(dv);rows.push(dv)});
+  const now=Date.now();
+  if(d)G.p.forEach((P,k)=>{if(d[k])FX.push({t:now,k,i:shown[k],v:d[k]})});
+  bought.forEach(i=>FX.push({t:now,b:i,o:G.o[i]}));
+  FX=FX.filter(e=>now-e.t<1700);
+  FX.forEach(e=>{const t0=-(now-e.t)/1000;
+    if(e.v!=null){[cellOf[e.i],rows[e.k]].forEach(el=>{const s=float(el,e.v);if(s)s.style.animationDelay=t0+"s"})}
+    else{const el=cellOf[e.b];if(!el)return;el.classList.add("sold");el.style.animationDelay=t0+"s";
+      const st=document.createElement("span");st.className="stamp";st.textContent="КУПЛЕНО!";st.style.background=PC[e.o];st.style.animationDelay=t0+"s";el.appendChild(st);
+      for(let q=0;q<10;q++){const sp=document.createElement("span");sp.className="spk";sp.textContent=["✨","⭐","🪙"][q%3];sp.style.setProperty("--x",(q*17%90-45)+"px");sp.style.setProperty("--y",(-25-(q*13%45))+"px");sp.style.animationDelay=(t0+q*.02)+"s";el.appendChild(sp)}}});
+  $("gc").textContent=code;
+  const ctl=$("ctl");ctl.textContent="";
+  const btn=(t,f,sec)=>{const b=document.createElement("button");b.textContent=t;if(sec)b.className="sec";b.onclick=f;b.style.margin="4px 6px 4px 0";ctl.appendChild(b)};
+  const info=t=>{const p=document.createElement("div");p.className="mut";p.textContent=t;ctl.appendChild(p)};
+  const bld=()=>{let any=false;
+    for(let i=0;i<40;i++)if(canBuild(i)){any=true;btn((G.h[i]>=4?"🏨 Отель":"🏠 Дом")+" на «"+C[i][0]+"» ($"+HC[C[i][3]]+")",()=>act(()=>{G.h[i]++;G.p[G.t].m-=HC[C[i][3]];log(G.p[G.t].name+(G.h[i]>4?" строит отель на «":" строит дом на «")+C[i][0]+"»")}),1)}
+    if(!any&&!C.some((c,i)=>c[1]==="p"&&G.o[i]===G.t&&full(i,G.t)))info("Соберите все улицы одного цвета — тогда можно строить дома (до 4 на улице, поровну), а потом отель.");btn("🏦 Имущество",()=>{showAssets=true;render()},1)};
+  if(rolling||walking){info("🎲 Кубики катятся…")}
+  else if(G.win){info("Игра окончена.")}
+  else if(G.ph==="wait"){const mi=me();if(mi>=0){info("Выберите свою фигурку:");const row=document.createElement("div");row.className="row";TK.forEach((e,x)=>{const used=G.p.findIndex((y,k)=>(y.tk??k)===x),b=document.createElement("button");b.innerHTML=tokSvg(x);b.style.width="46px";b.style.height="46px";b.style.padding="6px";b.className="sec";if(used===mi)b.style.outline="3px solid var(--ac)";if(used>=0&&used!==mi){b.disabled=true;b.style.opacity=.35}b.onclick=()=>act(()=>{G.p[mi].tk=x});row.appendChild(b)});ctl.appendChild(row);const nr=document.createElement("div");nr.className="row";const ni=document.createElement("input");ni.value=G.p[mi].name;ni.maxLength=14;ni.style.width="150px";const nb=document.createElement("button");nb.className="sec";nb.textContent="Сменить имя";nb.onclick=()=>{const v=ni.value.trim().slice(0,14);if(v)act(()=>{G.p[mi].name=v})};nr.append(ni,nb);ctl.appendChild(nr)}if(m===0){if(G.p.length<4)btn("+ Тестовый игрок",()=>act(()=>{G.p.push({id:"test"+G.p.length,name:"Тест "+(G.p.length+1),m:1500,pos:0,jail:0,out:false,tk:[0,1,2,3,4,5,6,7].find(x=>!G.p.map((y,k)=>y.tk??k).includes(x))})}),1);btn("Начать игру",()=>act(()=>{G.ph="roll";log("Игра началась")}));if(G.p.length<2)info("Тестовый режим: можно играть одному. Добавьте тестовых игроков, чтобы ходить за них самому.")}else info("Ждём, пока создатель начнёт игру.")}
+  else if(G.ph==="rent"||G.ph==="offer"){info(G.ph==="rent"?(m===G.t?"Нужно заплатить ренту — выберите в окне.":"Ждём, пока "+cur.name+" решает с рентой."):(mo===ow?"Ответьте на предложение в окне.":"Ждём ответа владельца."))}
+  else if(G.ph==="debt"){info(m===G.t?"Не хватает денег — продайте постройки или заложите имущество (окно).":"Ждём, пока "+cur.name+" соберёт деньги.")}
+  else if(m<0)info("Вы наблюдатель.");
+  else if(m!==G.t)info("Ждём ход игрока "+cur.name+".");
+  else if(G.ph==="roll"){btn("Бросить кубики",()=>act(roll));if(cur.jail&&cur.m>=50)btn("Заплатить 50 и выйти",()=>act(()=>{pay(G.t,null,50);G.p[G.t].jail=0;log(cur.name+" вышел из тюрьмы")}),1);bld()}
+  else if(G.ph==="buy"){const c=C[cur.pos];btn("Купить «"+c[0]+"» за $"+c[2],()=>act(()=>{const P=G.p[G.t],q=C[P.pos];P.m-=q[2];G.o[P.pos]=G.t;G.ph="end";log(P.name+" купил «"+q[0]+"»")}));btn("Отказаться",()=>act(()=>{G.ph="end"}),1)}
+  else{bld();btn(G.dbl&&!cur.out&&!cur.jail?"Бросить ещё раз (дубль)":"Завершить ход",()=>act(()=>{if(G.dbl&&!G.p[G.t].out&&!G.p[G.t].jail)G.ph="roll";else next()}))}
+  const md=$("modal"),calm=!rolling&&!walking;md.onclick=null;
+  if(calm&&cardCur&&Date.now()<cardUntil){md.className="";md.textContent="";const cc=document.createElement("div");cc.className="chcard "+(cardCur.t==="h"?"k1":"k2");const q=document.createElement("div");q.className="q";q.textContent=cardCur.t==="h"?"❓":"🧰";const lb=document.createElement("div");lb.textContent=cardCur.t==="h"?"ШАНС":"КАЗНА";const tx=document.createElement("div");tx.textContent=cardCur.text;cc.append(q,lb,tx);md.appendChild(cc);cardAnim(cc)}
+  else if(calm&&!G.win&&G.ph==="buy"&&m===G.t){md.className="";md.textContent="";md.appendChild(deed(cur.pos,()=>act(()=>{const P=G.p[G.t],q=C[P.pos];P.m-=q[2];G.o[P.pos]=G.t;G.ph="end";log(P.name+" купил «"+q[0]+"»")}),()=>act(()=>{G.ph="end"})))}
+  else if(calm&&!G.win&&G.ph==="rent"&&m===G.t){md.className="";md.textContent="";md.appendChild(rentCard())}
+  else if(calm&&!G.win&&G.ph==="offer"&&mo===ow){md.className="";md.textContent="";md.appendChild(offerCard())}
+  else if(calm&&!G.win&&G.ph==="debt"&&m===G.t){md.className="";md.textContent="";md.appendChild(assetsCard(true))}
+  else if(calm&&showAssets&&m===G.t&&(G.ph==="roll"||G.ph==="end")){md.className="";md.textContent="";md.appendChild(assetsCard(false))}
+  else if(viewDeed>=0){md.className="";md.textContent="";md.appendChild(deed(viewDeed));md.onclick=e=>{if(e.target===md){viewDeed=-1;render()}}}
+  else{md.className="hide";md.textContent=""}
+  const lg=$("log");lg.textContent="";(rolling||walking?[]:G.log.slice(-8)).reverse().forEach(t=>{const e=document.createElement("div");e.textContent=t;lg.appendChild(e)})}
+
+const HS='<svg viewBox="0 0 12 12" style="height:100%"><path d="M6 .8 11.5 6H10V11H2V6H.5Z" fill="#2fa84f" stroke="#145a28" stroke-width=".8"/><rect x="5" y="7" width="2" height="4" fill="#fff"/></svg>',HT='<svg viewBox="0 0 24 12" style="height:100%"><path d="M0 2.5 12 .3 24 2.5Z" fill="#a82a21"/><rect x="1" y="2.5" width="22" height="8.7" fill="#d63a2f" stroke="#7a1810" stroke-width=".8"/><g fill="#ffe27a"><rect x="4" y="4.5" width="3" height="3"/><rect x="10.5" y="4.5" width="3" height="3"/><rect x="17" y="4.5" width="3" height="3"/></g></svg>';
+function banner(t,e){const b=$("bnr");b.textContent="";const ic=document.createElement("span");ic.innerHTML=tokSvg(e);ic.style.cssText="width:42px;height:42px;display:inline-block;margin-right:10px";b.append(ic,document.createTextNode(t));b.classList.remove("go");void b.offsetWidth;b.classList.add("go");snd("turn")}
+function buildCity(){const s=$("mid").querySelector("svg"),N=6,k=17,sx=150,sy=108,P=(x,y)=>[sx+(x-y)*k,sy+(x+y)*k*.5],sh=(h,f)=>"#"+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*f).toString(16).padStart(2,"0")).join(""),T=["#f4f1e8","#dbe6f2","#f3d9b5","#c6def0","#f6e0e0","#e1efd2"],pt=a=>a.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  let o='<rect width="300" height="300" fill="#a9d28d"/><ellipse cx="150" cy="150" rx="140" ry="120" fill="#8fc171" opacity=".6"/><polygon fill="#8d98a3" points="'+pt([P(-.5,-.5),P(N,-.5),P(N,N),P(-.5,N)])+'"/>';
+  for(let d=0;d<2*N-1;d++)for(let x=0;x<N;x++){const y=d-x;if(y<0||y>=N)continue;const h=10+((x*7+y*13+x*y)%5)*9,w=.82,A=P(x,y),B=P(x+w,y),Cc=P(x+w,y+w),D=P(x,y+w),up=q=>[q[0],q[1]-h],col=T[(x*3+y*5)%6];
+    o+='<polygon fill="'+sh(col,.78)+'" points="'+pt([D,Cc,up(Cc),up(D)])+'"/><polygon fill="'+sh(col,.58)+'" points="'+pt([Cc,B,up(B),up(Cc)])+'"/><polygon fill="'+col+'" points="'+pt([up(A),up(B),up(Cc),up(D)])+'"/>'}
+  s.innerHTML=o}
+function deed(i,yes,no){const c=C[i],t=c[1],b=c[2]/10,col=t==="p"?GC[c[3]]:t==="r"?"#4b4b4b":"#d4a900",dark=t==="p"&&(c[3]===1||c[3]===5);let rows="";
+  if(t==="p")rows="<tr><td>Аренда</td><td>$"+b+"</td></tr><tr><td>Вся группа</td><td>$"+b*2+"</td></tr>"+[5,15,40,60].map((q,k)=>"<tr><td>"+(k+1)+(k?" дома":" дом")+"</td><td>$"+b*q+"</td></tr>").join("")+"<tr><td>Отель</td><td>$"+b*90+"</td></tr><tr><td>Постройка</td><td>$"+HC[c[3]]+"</td></tr>";
+  else if(t==="r")rows=[1,2,3,4].map(n=>"<tr><td>"+n+(n>1?" вокзала":" вокзал")+"</td><td>$"+25*2**(n-1)+"</td></tr>").join("");
+  else rows="<tr><td>Один объект</td><td>бросок ×4</td></tr><tr><td>Оба объекта</td><td>бросок ×10</td></tr>";
+  const el=document.createElement("div");el.className="deed";
+  el.innerHTML='<div class="hd" style="background:'+col+';color:'+(dark?"#222":"#fff")+'">'+(t==="p"?"СВИДЕТЕЛЬСТВО НА ВЛАДЕНИЕ":t==="r"?"ВОКЗАЛ":"ПРЕДПРИЯТИЕ")+'<b>'+c[0]+'</b></div><table>'+rows+'</table><div class="pr2">Цена: $'+c[2]+'</div>';
+  const bt=document.createElement("div");bt.className="bt";
+  if(yes){const y=document.createElement("button");y.textContent="Купить за $"+c[2];y.onclick=yes;const n=document.createElement("button");n.className="sec";n.textContent="Отказаться";n.onclick=no;bt.append(y,n)}
+  else{if(G.o[i]>=0){const o=document.createElement("div");o.className="mut";o.textContent="Владелец: "+G.p[G.o[i]].name+(G.h[i]?" · построек: "+G.h[i]:"");el.appendChild(o)}const x=document.createElement("button");x.textContent="Закрыть";x.onclick=()=>{viewDeed=-1;render()};bt.append(x)}
+  el.appendChild(bt);return el}
+function buildCenter(){const s=$("mid").querySelector("svg");s.innerHTML='<g fill="none" stroke="#111" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round"><rect x="40" y="52" width="86" height="54" transform="rotate(38 83 79)"/><rect x="176" y="196" width="86" height="54" transform="rotate(38 219 223)"/></g><g font-family="Arial,sans-serif" font-size="10" fill="#111" text-anchor="middle"><text x="83" y="82" transform="rotate(38 83 82)">КАЗНА</text><text x="219" y="226" transform="rotate(38 219 226)">ШАНС</text></g><g transform="rotate(38 219 223)"><rect x="188" y="203" width="40" height="22" rx="3" fill="#f4a24d" stroke="#111"/><rect x="186" y="201" width="40" height="22" rx="3" fill="#f7b46a" stroke="#111"/></g><g transform="rotate(38 83 79)"><rect x="54" y="60" width="40" height="22" rx="3" fill="#f2cf3e" stroke="#111"/><rect x="52" y="58" width="40" height="22" rx="3" fill="#f9dc5c" stroke="#111"/></g>'}
+function deed(i,yes,no){const c=C[i],t=c[1],b=c[2]/10,g=c[3],light=[0,4,6,7].includes(g),L=a=>a.map(x=>'<div class="dl"><span>'+x[0]+'</span><span>'+x[1]+'</span></div>').join(""),el=document.createElement("div");let h;
+  if(t==="p")h='<div class="dh" style="background:'+GC[g]+';color:'+(light?"#fff":"#111")+'"><small>СВИДЕТЕЛЬСТВО НА ВЛАДЕНИЕ</small><b>'+c[0].toUpperCase()+'</b></div><div class="dc">РЕНТА $'+b+'</div>'+L([["С 1 домом","$"+b*5],["С 2 домами","$"+b*15],["С 3 домами","$"+b*40],["С 4 домами","$"+b*60]])+'<div class="dc">С ОТЕЛЕМ $'+b*90+'</div><div class="dn">Цена участка $'+c[2]+'<br>Дом стоит $'+HC[g]+'<br>Отель — $'+HC[g]+' (после 4 домов)</div><div class="df">Если игрок владеет ВСЕМИ участками одного цвета, рента на участках без домов удваивается.</div>';
+  else if(t==="r")h='<div class="di">🚂</div><div class="dh2">'+c[0].toUpperCase()+'</div>'+L([["Рента","$25"],["Если 2 вокзала","$50"],["Если 3","$100"],["Если 4","$200"]])+'<div class="dn">Цена $'+c[2]+'</div>';
+  else h='<div class="di" style="filter:none">'+(c[0]==="Водоканал"?"🚰":"💡")+'</div><div class="dh2">'+c[0].toUpperCase()+'</div><div class="dn">Если у игрока один объект коммунальных услуг, рента равна числу на кубиках, умноженному на 4.<br><br>Если оба объекта — умноженному на 10.</div><div class="dn">Цена $'+c[2]+'</div>';
+  el.className="deed";el.innerHTML=h;
+  const bt=document.createElement("div");bt.className="bt";
+  if(yes){const y=document.createElement("button");y.textContent="Купить за $"+c[2];y.onclick=yes;const n=document.createElement("button");n.className="sec";n.textContent="Отказаться";n.onclick=no;bt.append(y,n)}
+  else{if(G.o[i]>=0){const o=document.createElement("div");o.className="mut";o.textContent="Владелец: "+G.p[G.o[i]].name+(G.h[i]?" · построек: "+G.h[i]:"");el.appendChild(o)}const x=document.createElement("button");x.textContent="Закрыть";x.onclick=()=>{viewDeed=-1;render()};bt.append(x)}
+  el.appendChild(bt);return el}
+const STEP=380,mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const TS=['<ellipse cx="12" cy="19" rx="10" ry="2.6"/><path d="M6.5 19V6.5C6.5 4.5 9 3.5 12 3.5s5.5 1 5.5 3V19Z"/><path d="M6.5 15h11" fill="none"/>','<path d="M2 16v-3.2l3.2-1.2 2.4-3.6h7.2l3 3.4 4.2.9V16Z"/><circle cx="7" cy="16.8" r="2.4"/><circle cx="17" cy="16.8" r="2.4"/>','<path d="M2.5 11.5 4.5 9 5 6 7 7.8 10 7 13 7.4 17 9 19 6.8 20 7.5 19 11 19 20 16.6 20 16 15.6 9.2 15.6 8.6 20 6.2 20 6 14.5 3.5 14.5Z"/>','<path d="M2 15h20l-3 4.5H5Z"/><rect x="7" y="11" width="10" height="4"/><rect x="9.5" y="7" width="2.5" height="4"/><rect x="13" y="8.5" width="2" height="2.5"/>','<path d="M8 3h6v8.5c2.5.8 6 1.8 6 4.5v3H5v-3.5c0-1.4 1.2-2 3-2.6Z"/>','<path d="M7 20c-1-4 0-7 2-8.5L8 5l3 2h2l3-2-1 6.5c2 1.5 3 4.5 2 8.5Z"/><path d="M17 18c3 0 4-2 3.5-5" fill="none"/>','<path d="M5 19h14l-1.2-9C17 6.5 14.8 4.5 12 4.5S7 6.5 6.2 10Z"/><path d="M5 19.5h14" fill="none"/>','<path d="M3 18h18c0-5-3.5-8-8-8H8L5.5 6H3Z"/><path d="M9 14h6" fill="none"/>'];
+const tokSvg=n=>'<svg viewBox="0 0 24 24" style="width:100%;height:100%"><g fill="url(#slv)" stroke="#2b2f36" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">'+TS[n%8]+'</g></svg>';
+function rentCard(){const R=G.rent,c=C[R.i],el=mk("div","deed"),bt=mk("div","bt");
+  el.append(mk("div","dh2","РЕНТА"),mk("div","dn","Вы попали на «"+c[0]+"». Владелец — "+G.p[R.to].name+"."));
+  const big=mk("div","dc","$"+R.amt);big.style.fontSize="30px";el.appendChild(big);
+  if(!negOpen){const y=mk("button",null,"Оплатить $"+R.amt);y.onclick=()=>act(()=>{const R2=G.rent;G.rent=null;owe(G.t,R2.to,R2.amt,"рента")});bt.appendChild(y);
+    if(!R.no){const n=mk("button","sec","Договориться");n.onclick=()=>{negOpen=true;render()};bt.appendChild(n)}else el.appendChild(mk("div","mut","Владелец отказался договариваться."))}
+  else{el.appendChild(mk("div","dn","Предложите владельцу сумму поменьше:"));
+    [.25,.5,.75].forEach(f=>{const v=Math.max(10,Math.round(R.amt*f/10)*10);if(v<R.amt){const b=mk("button","sec","$"+v);b.onclick=()=>{negOpen=false;act(()=>{G.rent.offer=v;G.ph="offer";log(G.p[G.t].name+" предлагает $"+v+" вместо $"+G.rent.amt)})};bt.appendChild(b)}});
+    const bk=mk("button",null,"Назад");bk.onclick=()=>{negOpen=false;render()};bt.appendChild(bk)}
+  el.appendChild(bt);return el}
+function offerCard(){const R=G.rent,c=C[R.i],el=mk("div","deed"),bt=mk("div","bt");
+  el.append(mk("div","dh2","ПРЕДЛОЖЕНИЕ"),mk("div","dn",G.p[G.t].name+" попал на «"+c[0]+"» и предлагает $"+R.offer+" вместо $"+R.amt+"."));
+  const y=mk("button",null,"Принять $"+R.offer);y.onclick=()=>act(()=>{const R2=G.rent;G.rent=null;log(G.p[R2.to].name+" принял $"+R2.offer);owe(G.t,R2.to,R2.offer,"рента")});
+  const n=mk("button","sec","Отказать");n.onclick=()=>act(()=>{G.rent.no=true;G.rent.offer=0;G.ph="rent";log(G.p[G.rent.to].name+" отказался — нужно платить полностью")});
+  bt.append(y,n);el.appendChild(bt);return el}
+function cardAnim(cc){if(cardShownN===cardCur.n){cc.style.animation="none";return}cardShownN=cardCur.n;
+  const mr=$("mid").getBoundingClientRect(),f=cardCur.t==="h"?[.73,.74]:[.28,.26],sx=mr.left+mr.width*f[0],sy=mr.top+mr.height*f[1];cc.style.animation="none";
+  requestAnimationFrame(()=>{const r=cc.getBoundingClientRect(),dx=sx-(r.left+r.width/2),dy=sy-(r.top+r.height/2),away="translate("+dx+"px,"+dy+"px) scale(.2) rotate(40deg)";
+    cc.animate([{transform:away,opacity:1},{transform:"translate("+dx*.4+"px,"+(dy*.4-80)+"px) scale(.75) rotateY(90deg) rotate(-8deg)",offset:.5},{transform:"none"}],{duration:1000,easing:"cubic-bezier(.2,.8,.3,1)"});
+    setTimeout(()=>{if(cc.isConnected)cc.animate([{transform:"none",opacity:1},{transform:away,opacity:0}],{duration:450,fill:"forwards"})},Math.max(0,cardUntil-Date.now()-450))})}
+const SHAKE=600;let DS=40,rafId=0,playTok=0;
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LN={1:[0,0,1],2:[1,0,0],3:[0,-1,0],4:[0,1,0],5:[-1,0,0],6:[0,0,-1]},OPP={1:6,6:1,2:5,5:2,3:4,4:3},ID=[1,0,0,0,1,0,0,0,1];
+const myName=()=>{const v=($("nm").value||"").trim().slice(0,14);try{if(v)localStorage.setItem("mn",v)}catch(e){}return v};
+function bp(t,d,v,f,q){const a=ac();if(!a||mute)return;const n=Math.max(8,a.sampleRate*d|0),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++){const u=1-i/n;x[i]=(Math.random()*2-1)*u*u}const s=a.createBufferSource(),f1=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f1.type="bandpass";f1.frequency.value=f;f1.Q.value=q;g.gain.value=v;s.connect(f1);f1.connect(g);g.connect(a.destination);s.start(a.currentTime+t)}
+function impact(s,k){s=Math.min(1,Math.max(.12,s));const w=k==="wall";bp(0,.03,.9*s,w?1800:3400,1.2);bp(0,.05,.5*s,1200,2);tone(w?260:190,0,.07,"sine",.22*s,w?140:90);tone(1500+Math.random()*500,0,.04,"triangle",.05*s,900)}
+function rattle(){for(let i=0;i<30;i++)bp(Math.random()*.62,.012,.12+Math.random()*.18,1800+Math.random()*2800,3);tone(120,0,.5,"sine",.012,90)}
+SND.shake=rattle;
+const qm=q=>{const x=q[0],y=q[1],z=q[2],w=q[3];return[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]};
+function snapR(m){const cols=[[m[0],m[3],m[6]],[m[1],m[4],m[7]]],ax=c=>{let k=0;for(let i=1;i<3;i++)if(Math.abs(c[i])>Math.abs(c[k]))k=i;const o=[0,0,0];o[k]=c[k]>0?1:-1;return o},a=ax(cols[0]),b=ax(cols[1]);if(a.some((x,i)=>x&&b[i]))return m;const c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];return[a[0],b[0],c[0],a[1],b[1],c[1],a[2],b[2],c[2]]}
+function simDice(seed,S,X,Z){
+  const R=rng(seed*7919+13),h=S/2,sc=S/44,g=1700*sc,dt=1/120,I=2*h*h/3,
+  planes=[[[0,-1,0],0,.38,.55],[[-1,0,0],-X,.55,.2],[[1,0,0],-X,.55,.2],[[0,0,-1],-Z,.55,.2],[[0,0,1],-Z,.55,.2]],V=[];
+  for(const a of[-1,1])for(const b of[-1,1])for(const c of[-1,1])V.push([a*h,b*h,c*h]);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  pv=(b,r)=>[b.v[0]+b.w[1]*r[2]-b.w[2]*r[1],b.v[1]+b.w[2]*r[0]-b.w[0]*r[2],b.v[2]+b.w[0]*r[1]-b.w[1]*r[0]];
+  const bodies=[0,1].map(i=>{let q=[R()-.5,R()-.5,R()-.5,R()-.5];const l=Math.sqrt(dot(q,q)+q[3]*q[3]-q[3]*q[3])||1;const l2=Math.sqrt(q[0]*q[0]+q[1]*q[1]+q[2]*q[2]+q[3]*q[3])||1;q=q.map(x=>x/l2);
+    return{p:[(i?1:-1)*h*(1.7+R()*.6),-(h*5+R()*h*3),Z*.2+(R()-.5)*h],v:[((i?-1:1)*(30+R()*60)+(R()-.5)*60)*sc,-R()*80*sc,-(70+R()*110)*sc],w:[(R()-.5)*45,(R()-.5)*45,(R()-.5)*45],q,rest:0,lastEv:-1}});
+  const frames=[],events=[],snap=()=>({p:bodies.map(b=>b.p.slice()),R:bodies.map(b=>qm(b.q))});
+  frames.push(snap());let step=0;
+  while(step<408){step++;const t=step*dt;
+    for(const b of bodies){
+      b.v[1]+=g*dt;for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;
+      const x=b.q[0],y=b.q[1],z=b.q[2],w=b.q[3],wx=b.w[0],wy=b.w[1],wz=b.w[2],k2=.5*dt;
+      b.q=[x+k2*(wx*w+wy*z-wz*y),y+k2*(-wx*z+wy*w+wz*x),z+k2*(wx*y-wy*x+wz*w),w+k2*(-wx*x-wy*y-wz*z)];
+      const ql=Math.sqrt(b.q[0]*b.q[0]+b.q[1]*b.q[1]+b.q[2]*b.q[2]+b.q[3]*b.q[3]);b.q=b.q.map(v=>v/ql);
+      const M=qm(b.q);let hit=0,hk="f",touch=false;
+      for(let it=0;it<3;it++)for(let pi=0;pi<5;pi++){const n=planes[pi][0],c=planes[pi][1],e=planes[pi][2],mu=planes[pi][3];let mp=0;
+        for(const lv of V){const r=[M[0]*lv[0]+M[1]*lv[1]+M[2]*lv[2],M[3]*lv[0]+M[4]*lv[1]+M[5]*lv[2],M[6]*lv[0]+M[7]*lv[1]+M[8]*lv[2]];
+          const pen=c-dot(n,[b.p[0]+r[0],b.p[1]+r[1],b.p[2]+r[2]]);if(pen<=0)continue;
+          if(pi===0)touch=true;if(pen>mp)mp=pen;
+          const vp=pv(b,r),vn=dot(vp,n);if(vn>=0)continue;
+          const rn=cross(r,n),den=1+dot(rn,rn)/I,j=-(1+(vn<-90*sc?e:0))*vn/den;
+          for(let k=0;k<3;k++){b.v[k]+=n[k]*j;b.w[k]+=rn[k]*j/I}
+          if(it===0&&-vn>hit){hit=-vn;hk=pi?"wall":"f"}
+          const vp2=pv(b,r),vn2=dot(vp2,n),vt=[vp2[0]-vn2*n[0],vp2[1]-vn2*n[1],vp2[2]-vn2*n[2]],vl=Math.sqrt(dot(vt,vt));
+          if(vl>1e-6){const tt=[vt[0]/vl,vt[1]/vl,vt[2]/vl],rt=cross(r,tt),d2=1+dot(rt,rt)/I,jt=Math.min(mu*j,vl/d2);for(let k=0;k<3;k++){b.v[k]-=tt[k]*jt;b.w[k]-=rt[k]*jt/I}}}
+        if(mp>0)for(let k=0;k<3;k++)b.p[k]+=n[k]*mp*.8}
+      if(touch){b.v[0]*=.994;b.v[2]*=.994;for(let k=0;k<3;k++)b.w[k]*=.99}
+      const sp=Math.sqrt(dot(b.v,b.v)),wl=Math.sqrt(dot(b.w,b.w));b.rest=(touch&&sp<14*sc&&wl<1.2)?b.rest+1:0;
+      if(hit>60*sc&&t-b.lastEv>.05){events.push({t,s:hit/(520*sc),k:hk});b.lastEv=t}}
+    const A=bodies[0],B=bodies[1],d=[B.p[0]-A.p[0],B.p[1]-A.p[1],B.p[2]-A.p[2]],dl=Math.sqrt(dot(d,d)),mn=2.5*h;
+    if(dl<mn&&dl>1e-6){const n=[d[0]/dl,d[1]/dl,d[2]/dl],ov=(mn-dl)/2;for(let k=0;k<3;k++){A.p[k]-=n[k]*ov;B.p[k]+=n[k]*ov}
+      const vn=dot([B.v[0]-A.v[0],B.v[1]-A.v[1],B.v[2]-A.v[2]],n);if(vn<0){const j=-1.35*vn/2;for(let k=0;k<3;k++){A.v[k]-=n[k]*j;B.v[k]+=n[k]*j}if(-vn>70*sc)events.push({t,s:-vn/(520*sc),k:"d"})}}
+    if(step%2===0)frames.push(snap());
+    if(bodies[0].rest>25&&bodies[1].rest>25)break}
+  const last=frames[frames.length-1],fin=last.R.map(snapR);
+  for(let k=1;k<=10;k++){const u=k/10;frames.push({p:last.p.map(p=>[p[0],p[1]+(-h-p[1])*u,p[2]]),R:last.R.map((m,i)=>m.map((x,j)=>x+(fin[i][j]-x)*u))})}
+  return{frames,events,top:fin.map(topFace),dur:frames.length*16.667}}
+function topFace(m){let best=3,bv=-9;for(let n=1;n<=6;n++){const l=LN[n],wy=m[3]*l[0]+m[4]*l[1]+m[5]*l[2];if(-wy>bv){bv=-wy;best=n}}return best}
+function makeLabels(top,v){const L={},vals=[[1,6],[2,5],[3,4]].filter(p=>!p.includes(v));L[top]=v;L[OPP[top]]=7-v;let k=0;for(const pr of[[1,6],[2,5],[3,4]]){if(pr.includes(top))continue;const w=vals[k++];if(Math.random()<.5){L[pr[0]]=w[0];L[pr[1]]=w[1]}else{L[pr[0]]=w[1];L[pr[1]]=w[0]}}return L}
+function labelDie(w,L){const cu=w.firstChild;for(let n=1;n<=6;n++){const f=cu.children[n-1];for(let k=0;k<9;k++)f.children[k].style.visibility=PIP[L[n]-1].includes(k)?"visible":"hidden"}}
+function applyFrame(f,jit){for(let i=0;i<2;i++){const e=$(i?"d2":"d1"),p=f.p[i],m=f.R[i],j=jit?[(Math.random()-.5)*jit,(Math.random()-.5)*jit*.6,(Math.random()-.5)*jit]:[0,0,0];
+  e.style.transform="translate3d("+(p[0]+j[0]).toFixed(1)+"px,"+(p[1]+j[1]).toFixed(1)+"px,"+(p[2]+j[2]).toFixed(1)+"px) matrix3d("+[m[0],m[3],m[6],0,m[1],m[4],m[7],0,m[2],m[5],m[8],0,0,0,0,1].map(x=>x.toFixed(4)).join(",")+")";
+  const hg=Math.max(0,-p[1]-DS/2),sh=$(i?"s2":"s1");sh.style.transform="translate3d("+p[0].toFixed(1)+"px,-0.5px,"+p[2].toFixed(1)+"px) rotateX(90deg) scale("+(1/(1+hg/(DS*1.6))).toFixed(3)+")";sh.style.opacity=(1/(1+hg/DS)).toFixed(2)}}
+function playRoll(res){const tok=++playTok,t0=performance.now()+SHAKE;let ei=0;rattle();cancelAnimationFrame(rafId);
+  const loop=now=>{if(tok!==playTok)return;
+    if(now<t0){applyFrame(res.frames[0],DS*.2);rafId=requestAnimationFrame(loop);return}
+    const idx=Math.min(res.frames.length-1,Math.floor((now-t0)/16.667));applyFrame(res.frames[idx],0);
+    while(ei<res.events.length&&res.events[ei].t*1000<=now-t0){impact(res.events[ei].s,res.events[ei].k);ei++}
+    if(idx<res.frames.length-1)rafId=requestAnimationFrame(loop)};
+  rafId=requestAnimationFrame(loop)}
+function setDice(a,b,anim){const tb=$("tbl"),tw=tb.clientWidth||200,th=tb.clientHeight||130,S=Math.round(Math.max(28,Math.min(46,tw*.15))),X=tw/2-S*.35,Z=th/(2*.85)*.8;
+  DS=S;tb.style.setProperty("--ss",S+"px");const fl=$("felt");fl.style.width=2*X+"px";fl.style.height=2*Z+"px";fl.style.left=-X+"px";fl.style.top=-Z+"px";
+  if(!anim){playTok++;labelDie($("d1"),makeLabels(3,a));labelDie($("d2"),makeLabels(3,b));applyFrame({p:[[-S*.75,-S/2,0],[S*.75,-S/2,0]],R:[ID,ID]},0);return 0}
+  const res=simDice((G.rc||0)+1,S,X,Z);labelDie($("d1"),makeLabels(res.top[0],a));labelDie($("d2"),makeLabels(res.top[1],b));playRoll(res);return SHAKE+res.dur+400}
+const mgd=i=>!!(G.mg&&G.mg[i]);
+function owe(pi,to,amt,why){const P=G.p[pi];if(P.m>=amt){pay(pi,to,amt);G.ph="end";G.debt=null;log(P.name+" платит $"+amt+(to!=null?" игроку "+G.p[to].name:" банку")+" ("+why+")")}else{G.debt={to:to,amt:amt,why:why};G.ph="debt";log(P.name+" должен $"+amt+" ("+why+"), но денег не хватает")}}
+function assetsCard(debt){const pi=G.t,P=G.p[pi],D=G.debt,el=mk("div","deed");el.style.maxHeight="82vh";el.style.overflowY="auto";
+  el.append(mk("div","dh2",debt?"ДОЛГ $"+D.amt:"ИМУЩЕСТВО"),mk("div","dn","У вас $"+P.m+(debt?". Не хватает $"+Math.max(0,D.amt-P.m)+" ("+D.why+")":"")));
+  const row=(t,f)=>{const b=mk("button","sec",t);b.style.cssText="display:block;width:calc(100% - 20px);margin:4px 10px;text-align:left";b.onclick=f;el.appendChild(b)};let any=false;
+  for(let i=0;i<40;i++){if(G.o[i]!==pi)continue;const c=C[i],g=c[3];
+    if(G.h[i]>0&&C.every((x,j)=>x[3]!==g||G.h[j]<=G.h[i])){any=true;const v=HC[g]/2;row("🏠 Продать "+(G.h[i]>4?"отель":"дом")+" на «"+c[0]+"» +$"+v,()=>act(()=>{G.h[i]--;G.p[pi].m+=v;log(G.p[pi].name+" продал постройку на «"+c[0]+"» (+$"+v+")")}))}
+    if(!mgd(i)&&C.every((x,j)=>x[3]!==g||G.h[j]===0)){any=true;const v=c[2]/2;row("🏦 Заложить «"+c[0]+"» +$"+v,()=>act(()=>{G.mg[i]=1;G.p[pi].m+=v;log(G.p[pi].name+" заложил «"+c[0]+"» (+$"+v+")")}))}
+    else if(mgd(i)&&!debt){const v=Math.round(c[2]*.55);if(P.m>=v){any=true;row("🔓 Выкупить «"+c[0]+"» −$"+v,()=>act(()=>{G.mg[i]=0;G.p[pi].m-=v;log(G.p[pi].name+" выкупил «"+c[0]+"» (−$"+v+")")}))}}}
+  if(!any)el.appendChild(mk("div","dn","Нечего продать, заложить или выкупить."));
+  const bt=mk("div","bt");
+  if(debt){const p1=mk("button",null,"Оплатить $"+D.amt);p1.disabled=P.m<D.amt;if(P.m<D.amt)p1.style.opacity=.4;p1.onclick=()=>act(()=>{const d0=G.debt;G.debt=null;owe(pi,d0.to,d0.amt,d0.why)});
+    const bk=mk("button","sec",bkConfirm?"Точно сдаться?":"Объявить банкротство");bk.onclick=()=>{if(!bkConfirm){bkConfirm=true;render();return}bkConfirm=false;act(()=>{const d0=G.debt;G.debt=null;pay(pi,d0.to,d0.amt);G.ph="end"})};bt.append(p1,bk)}
+  else{const x=mk("button",null,"Закрыть");x.onclick=()=>{showAssets=false;render()};bt.appendChild(x)}
+  el.appendChild(bt);return el}
+/* ---------- подключение ---------- */
+async function enter(c){c=clean(c);if(!c)return;ac();$("lm").textContent="Подключаемся…";
+  try{code=c;ref=db.ref("monopoly/"+c);const s=await ref.once("value");
+    const np=(n,u)=>({id:uid,name:myName()||"Игрок "+n,m:1500,pos:0,jail:0,out:false,tk:[0,1,2,3,4,5,6,7].find(x=>!(u||[]).includes(x))});
+    if(!s.exists())await ref.set({ph:"wait",p:[np(1)],o:Array(40).fill(-1),h:Array(40).fill(0),mg:Array(40).fill(0),t:0,d:[1,1],dc:0,dbl:false,rc:0,log:[],win:""});
+    else{const g=s.val();if(g.ph==="wait"&&g.p.length<4&&!g.p.some(x=>x.id===uid)){g.p.push(np(g.p.length+1,g.p.map((x,k)=>x.tk??k)));await ref.set(g)}}
+    lastRc=null;prev=null;dk="";lastKey=null;lastCardN=null;viewDeed=-1;
+    if(unsub)unsub();unsub=ref.on("value",sn=>{if(sn.exists()&&!busy){G=sn.val();render()}},err=>{$("lm").textContent="Ошибка Firebase: "+err.message});
+    const latest=await ref.once("value");G=latest.val();$("lobby").classList.add("hide");$("game").classList.remove("hide");$("lm").textContent="";render();
+    if(location.hash.slice(1)!==c)location.hash=c;
+  }catch(e){console.error(e);$("lm").textContent="Не получилось подключиться: "+(e.message||e)}}
+buildDice();
+buildCity();buildCenter();try{$("nm").value=localStorage.getItem("mn")||""}catch(e){}addEventListener("pointerdown",ac);
+$("view").onclick=()=>{const s=document.querySelector(".stage");s.classList.toggle("t3");$("view").textContent="🎥 Вид: "+(s.classList.contains("t3")?"3D":"плоский")};
+$("create").onclick=()=>enter(Math.random().toString(36).slice(2,7));
+$("join").onclick=()=>enter($("code").value);
+$("code").onkeydown=e=>{if(e.key==="Enter")enter($("code").value)};
+$("mute").onclick=()=>{mute=!mute;$("mute").textContent=mute?"🔇 Звук выкл.":"🔊 Звук"};
+$("leave").onclick=()=>{if(unsub)unsub();unsub=null;G=null;$("game").classList.add("hide");$("lobby").classList.remove("hide");history.replaceState(null,"",location.pathname+location.search)};
+addEventListener("hashchange",()=>{const c=clean(location.hash.slice(1));if(c&&c!==code)enter(c)});
+if(location.hash.length>1)enter(location.hash.slice(1));
+</script>
+</body>
+</html>
